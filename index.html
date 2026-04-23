@@ -123,6 +123,7 @@
     const whatsappPhone = "967779409040";
     let cart = [];
 
+    // المنيو الكامل بدون نقصان
     const fullData = [
         { cat: "🍔 البرجر", items: [{n:"برجر دجاج عادي", p:1400}, {n:"برجر دجاج دبل", p:1600}, {n:"برجر لحم عادي", p:1500}, {n:"برجر لحم دبل", p:1900}, {n:"برجر ماكس باندا", p:1900}, {n:"برجر سوبر باندا", p:2400}, {n:"وجبة برجر عائلي", p:3000}, {n:"وجبة برجر أطفال", p:1000}, {n:"كريسبي برجر", p:1600}, {n:"بوكس السعادة", p:5500}, {n:"ساندوتش ماكسيكو", p:1000}] },
         { cat: "🔥 الزنجر", items: [{n:"ساندوتش زنجر باندا", p:1500}, {n:"طبق زنجر باندا", p:2000}, {n:"طبق زنجر جبن", p:2200}, {n:"وجبة زنجر برجر", p:3300}, {n:"سندوتشات زنجر برجر", p:1500}] },
@@ -146,11 +147,8 @@
         const now = new Date();
         const hour = now.getHours();
         const statusDiv = document.getElementById('shop-status');
-        if(hour >= 10 && hour < 22) {
-            statusDiv.innerHTML = '<span class="status-tag open">مفتوح الآن</span>';
-        } else {
-            statusDiv.innerHTML = '<span class="status-tag closed">مغلق الآن</span>';
-        }
+        if(hour >= 10 && hour < 22) { statusDiv.innerHTML = '<span class="status-tag open">مفتوح الآن</span>'; } 
+        else { statusDiv.innerHTML = '<span class="status-tag closed">مغلق الآن</span>'; }
     }
 
     function toggleSec(id) { document.querySelector(`#${id} + .menu-grid`).classList.toggle('active'); }
@@ -234,11 +232,32 @@
         else { sendToWhatsapp(); }
     }
 
+    // الدالة المحدثة لتنسيق الرسالة كجدول فاتورة
     function sendToWhatsapp() {
         const sN = localStorage.getItem('p_name');
         const sA = localStorage.getItem('p_addr');
-        let itemsList = cart.map(i => `- ${i.quantity}x ${i.name} ${i.size ? '('+i.size+')' : ''}: ${i.price * i.quantity} ريال`).join('\n');
-        const msg = `*طلب جديد من تطبيق باندا* 🐼\n\n*الزبون:* ${sN}\n*العنوان:* ${sA}\n\n*الأصناف:*\n${itemsList}\n\n*الإجمالي:* ${document.getElementById('total').innerText} ريال`;
+        
+        // رأس الجدول
+        let tableHeader = "*الصنف | الكمية | السعر | الإجمالي*\n";
+        tableHeader += "------------------------------------------\n";
+        
+        let itemsList = cart.map(i => {
+            const itemTotal = i.price * i.quantity;
+            const itemFullName = i.name + (i.size ? ` (${i.size})` : "");
+            // تنسيق السطر
+            return `${itemFullName} | ${i.quantity} | ${i.price} | ${itemTotal}`;
+        }).join('\n');
+
+        const totalOrder = document.getElementById('total').innerText;
+        
+        const msg = `*طلب جديد من تطبيق باندا* 🐼\n\n` +
+                    `*الزبون:* ${sN}\n` +
+                    `*العنوان:* ${sA}\n\n` +
+                    `${tableHeader}` +
+                    `${itemsList}\n` +
+                    `------------------------------------------\n` +
+                    `*المجموع الكلي: ${totalOrder} ريال*`;
+
         window.open(`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
